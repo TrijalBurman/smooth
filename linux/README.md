@@ -64,6 +64,40 @@ The Linux build shares the [0.7.1 release](https://github.com/fursonek/smooth/re
 - **Runtime dependencies (Ubuntu 26.04 / GNOME 50):** Python 3 with PyGObject (`python3-gi`), GTK4, Pycairo, NetworkManager, Gvc, UPower, `power-profiles-daemon`, Bluetooth, AppIndicators.
 - **Optional tools:** `tesseract-ocr` + `tesseract-ocr-eng` (OCR), `curl` (HTTPS feeds/weather/updates), `nmcli` (Wi-Fi/VPN), `ddcutil` (external brightness), `localsearch` (file search), `zenity` (file pickers/prompts), `pkexec` (explicit admin actions), `nvidia-smi` (GPU island).
 
+## Install via `.deb` Package (Recommended for End Users)
+
+On **Ubuntu 26.04 (GNOME Shell 50, Wayland)**, install the `.deb` package with `apt` so runtime dependencies are pulled automatically — no Rust toolchain or build headers required:
+
+```bash
+sudo apt install ./smooth-linux_0.7.1-1_amd64.deb
+```
+
+If you previously installed from a source checkout, run `~/.local/bin/smooth --uninstall` first so the user extension does not shadow `/usr/share/gnome-shell/extensions/smooth@fursonek.linux`.
+
+Then sign out and back in once so GNOME Shell 50 discovers the extension, and run:
+
+```bash
+smooth --autostart on    # Optional: start automatically at login
+smooth --try             # Test alongside Ubuntu Dock (no key grabs)
+smooth --quit            # Stop and restore Ubuntu Dock
+smooth --restore         # Emergency dock restore + cancel autostart
+```
+
+To remove a `.deb` installation cleanly:
+
+```bash
+smooth --quit            # If currently running
+smooth --uninstall       # Removes autostart / Claude status-line entry (keeps user data)
+sudo apt remove smooth-linux
+```
+
+Build the `.deb` yourself from a fresh clone with:
+
+```bash
+cd linux
+make deb                 # Outputs target/deb/smooth-linux_<version>-1_<arch>.deb and .sha256
+```
+
 ## Build from a Fresh Clone (Reproducible Build)
 
 All Rust dependencies are locked via `linux/Cargo.lock` and verified from `crates.io`. Clone the repository and build with `--locked`:

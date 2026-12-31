@@ -6,7 +6,7 @@ export PATH := $(CARGO_HOME)/bin:$(PATH)
 endif
 export CARGO_TARGET_DIR := $(CURDIR)/target
 GI_COMPILER := $(firstword $(wildcard .dev/gi/usr/lib/*/glib-2.0/gi-compile-repository) $(shell command -v gi-compile-repository || command -v $$(gcc -dumpmachine)-gi-compile-repository))
-.PHONY: debug package test render
+.PHONY: debug package test render deb
 debug:
 	cargo build --locked
 	$(GI_COMPILER) Smooth-1.0.gir -o target/debug/Smooth-1.0.typelib
@@ -23,6 +23,8 @@ package:
 	fi
 	cp target/release/{smoothd,libsmooth_motion_gi.so} smooth target/package/
 	touch target/package/.smooth-linux
+deb: package
+	./scripts/build-deb.sh
 test: debug
 	cargo test --locked
 	cargo test --locked --manifest-path ../Cargo.toml -p smooth-core -p smooth-motion -p smooth-shapes

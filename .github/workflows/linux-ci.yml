@@ -86,7 +86,7 @@ jobs:
       - name: Check Python syntax and shell scripts
         run: |
           python3 -m py_compile smooth extension/annotate extension/ddc extension/drag-source tests/drop-receiver tests/guard_check.py tests/meter.py tests/mixed.py
-          shellcheck -S warning tests/audio tests/baseline tests/headless tests/idle tests/memory tests/rollback tests/views
+          shellcheck -S warning scripts/build-deb.sh tests/audio tests/baseline tests/headless tests/idle tests/memory tests/rollback tests/views
 
       - name: Verify JavaScript syntax
         run: |

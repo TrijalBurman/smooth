@@ -2,6 +2,12 @@
 
 This changelog covers the unofficial community Linux port under `linux/`. For upstream Windows release notes, see [`../CHANGELOG.md`](../CHANGELOG.md).
 
+## 0.7.1 — Debian `.deb` Packaging (2026-12-31)
+
+- Added `linux/scripts/build-deb.sh` and `make deb` target to produce an FHS-compliant `smooth-linux_<version>-1_<arch>.deb` installer with SHA-256 checksum, automatic `dpkg-shlibdeps` runtime dependencies, desktop entry, copyright notices, and minimal root-safe `postinst`/`prerm` scripts (never bundles `.dev/` OCR binaries; recommends Ubuntu's `tesseract-ocr` packages instead).
+- Added system-wide package detection (`SYSTEM_INSTALL`) to `linux/smooth` so `/usr/bin/smooth` uses `/usr/share/gnome-shell/extensions/smooth@fursonek.linux` without writing into `/usr/share` or creating duplicate user desktop entries.
+- Added least-privilege, SHA-pinned `.github/workflows/linux-deb.yml` workflow targeting a digest-pinned `ubuntu:26.04` container.
+
 ## 0.7.1 — Security & Release Preparation (2026-12-31)
 
 ### Security

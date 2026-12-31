@@ -21,10 +21,12 @@ os.umask(0o077)
 UUID = 'smooth@fursonek.linux'
 DOCK = 'ubuntu-dock@ubuntu.com'
 BASE = Path(__file__).resolve().parent
+SYSTEM_ROOT = Path('/usr/share/gnome-shell/extensions')/UUID
+SYSTEM_INSTALL = BASE == SYSTEM_ROOT
 DATA = Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')
-ROOT = DATA/'gnome-shell/extensions'/UUID
-LINK = Path.home()/'.local/bin/smooth'
+ROOT = SYSTEM_ROOT if SYSTEM_INSTALL else DATA/'gnome-shell/extensions'/UUID
+LINK = Path('/usr/bin/smooth') if SYSTEM_INSTALL else Path.home()/'.local/bin/smooth'
 ENTRY = DATA/'applications/smooth-linux.desktop'
 START = CONFIG/'autostart/smooth.desktop'
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))
@@ -184,11 +186,17 @@ def autostart(on):
         START.unlink()
 
 def register_app():
+    if SYSTEM_INSTALL:
+        return
     if ENTRY.exists() and 'X-Smooth-Managed=true' not in ENTRY.read_text():
         return
     write(ENTRY, f'[Desktop Entry]\nType=Application\nName=Smooth\nComment=Start the Smooth taskbar\nExec="{LINK}"\nIcon=preferences-desktop\nCategories=Utility;\nX-Smooth-Managed=true\n')
 
 def install():
+    if SYSTEM_INSTALL:
+        print('Smooth is installed system-wide by your package manager.')
+        print('Sign out and back in once, then run: smooth --autostart on')
+        return
     if BASE==ROOT:
         register_app()
         return
@@ -319,6 +327,9 @@ def main():
             res = subprocess.run([str(ROOT/'smoothd'),'--claude','off'], check=False)
             if res.returncode != 0:
                 print('Warning: could not disable Claude status line automatically.', file=sys.stderr)
+        if SYSTEM_INSTALL:
+            print('Smooth session entries removed. To uninstall the package, run: sudo apt remove smooth-linux')
+            return
         if ENTRY.exists() and 'X-Smooth-Managed=true' in ENTRY.read_text():
             ENTRY.unlink()
         if LINK.is_symlink() and LINK.resolve()==ROOT/'smooth':
